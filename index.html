@@ -102,6 +102,8 @@
         capture_pageleave: false,
         disable_session_recording: true,
         disable_surveys: true,
+        // Page speed isn't in the privacy policy's list, so it isn't sent.
+        capture_performance: false,
       });
       posthog.register({ site: 'book21.app' });
       document.addEventListener('click', (e) => {
@@ -133,7 +135,7 @@
         <div class="founders-copy">
           <p class="founders-kicker" id="founders-kicker">Founding month · Ends Cyber Monday</p>
           <h2 id="founders-title">Pull up a chair at the founders’ table</h2>
-          <p>
+          <p id="founders-lede">
             Book 21 is a blackjack coach that grades every decision by the book. Download it by
             November 30 and you’re a founding player. Pro is yours for good, with the gold chip to
             prove it.
@@ -149,7 +151,7 @@
             <span class="cd-unit"><b id="cd-m">00</b>min</span>
             <span class="cd-unit"><b id="cd-s">00</b>sec</span>
           </div>
-          <p class="cd-ends">Ends at midnight Eastern on Cyber Monday, November 30.</p>
+          <p class="cd-ends" id="cd-ends">Ends at midnight Eastern on Cyber Monday, November 30.</p>
           <div class="founders-row" id="founders-row"></div>
         </div>
         <div class="founders-art">
@@ -527,7 +529,10 @@
     <script>
       // The founding offer (D-129): shown only while the window in /config.json is open (the same
       // file the app reads), with the built-in dates if it can't be read. After Cyber Monday the
-      // page is the regular one. From Thanksgiving week the banner speaks of Black Friday.
+      // page is the regular one. From Thanksgiving week the banner speaks of Black Friday. When the
+      // file carries a later end (Paul, 2026-11-14: Black Friday and Cyber Monday first, then the
+      // founders' table is extended), the page counts down to Cyber Monday until it passes, then
+      // says the table is extended and counts down to the new end.
       (() => {
         const BUILT_IN = {
           launched: false,
@@ -535,6 +540,7 @@
           foundingEnd: '2026-11-30T23:59:59-05:00',
         };
         const BLACK_FRIDAY_WEEK = Date.parse('2026-11-23T00:00:00-05:00');
+        const CYBER_MONDAY_END = Date.parse('2026-11-30T23:59:59-05:00');
         // ?at=2026-11-27 previews the page as of that date (for checking, harmless otherwise).
         const params = new URLSearchParams(location.search);
         const at = Date.parse(params.get('at') ?? '');
@@ -545,8 +551,13 @@
         const clock = () => Date.now() + offset;
         const show = (cfg) => {
           const start = Date.parse(cfg.foundingStart);
-          const end = Date.parse(cfg.foundingEnd);
+          const lastDay = Date.parse(cfg.foundingEnd);
           const now = clock();
+          // Extended: the file runs past Cyber Monday and Cyber Monday is over. Before then the
+          // page counts down to Cyber Monday even if the file already holds the later date.
+          const extended = lastDay > CYBER_MONDAY_END && now > CYBER_MONDAY_END;
+          const end = extended ? lastDay : Math.min(lastDay, CYBER_MONDAY_END);
+          const period = extended ? 'to join the founders’ table' : 'in the founding month';
           // Store links go live from the file on launch day (until then the buttons say Soon).
           if (cfg.appStoreUrl) {
             for (const el of document.querySelectorAll('.store')) {
@@ -564,6 +575,22 @@
           // The founding offer shows only once the app is live (or in the preview), inside the window.
           if ((cfg.launched !== true && !preview) || !(now >= start && now <= end)) return;
           document.getElementById('founding-note').hidden = false;
+          if (extended) {
+            const day = new Date(end).toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+              timeZone: 'America/New_York',
+            });
+            const date = day.replace(/^\w+, /, '');
+            document.getElementById('founders-kicker').textContent =
+              `Founders’ table extended · Ends ${date}`;
+            document.getElementById('founders-lede').textContent =
+              `Book 21 is a blackjack coach that grades every decision by the book. We’re keeping the founders’ table open a little longer. Download it by ${date} and you’re a founding player. Pro is yours for good, with the gold chip to prove it.`;
+            document.getElementById('cd-ends').textContent = `Ends at midnight Eastern on ${day}.`;
+            document.getElementById('founding-note').textContent =
+              `Founding players keep Book 21 Pro free for good. After ${date}, Pro is $29.99 a year.`;
+          }
           // The founders' table section: the App Store button cloned from the hero, then the moment,
           // which plays while it's on screen. Reduced motion (and Low Power Mode, which refuses to
           // play) keeps the poster, the finished table.
@@ -586,7 +613,7 @@
               { threshold: [0, 0.2] },
             ).observe(video);
           }
-          if (now >= BLACK_FRIDAY_WEEK) {
+          if (now >= BLACK_FRIDAY_WEEK && !extended) {
             document.getElementById('founders-kicker').textContent =
               'Black Friday · Ends Cyber Monday';
           }
@@ -616,7 +643,7 @@
               minute = m;
               timer.setAttribute(
                 'aria-label',
-                `${d} days, ${h} hours and ${m} minutes left in the founding month`,
+                `${d} days, ${h} hours and ${m} minutes left ${period}`,
               );
             }
           };
