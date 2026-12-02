@@ -28,6 +28,8 @@
     <link rel="icon" href="/img/icon.png" />
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
     <link rel="canonical" href="https://book21.app/" />
+    <!-- Safari on iPhone: Apple's bar at the top with the app and View (or Open, if installed). -->
+    <meta name="apple-itunes-app" content="app-id=6838559028" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -110,12 +112,22 @@
       document.addEventListener('click', (e) => {
         const a = e.target.closest('.store');
         if (!a) return;
-        const section = a.closest('section') ? 'final' : 'hero';
-        posthog.capture('store_tapped', {
-          store: /Google/.test(a.textContent) ? 'google_play' : 'app_store',
-          section,
-          live: a.getAttribute('aria-disabled') !== 'true',
-        });
+        // Which button: the founders' section, the hero, or the closing section.
+        const section = a.closest('#founders')
+          ? 'founders'
+          : a.closest('.final')
+            ? 'final'
+            : 'hero';
+        // sendBeacon, so the count still goes when the tap leaves the page for the store.
+        posthog.capture(
+          'store_tapped',
+          {
+            store: /Google/.test(a.textContent) ? 'google_play' : 'app_store',
+            section,
+            live: a.getAttribute('aria-disabled') !== 'true',
+          },
+          { transport: 'sendBeacon' },
+        );
       });
     </script>
   </head>
@@ -543,10 +555,14 @@
       // founders' table is extended), the page counts down to Cyber Monday until it passes, then
       // says the table is extended and counts down to the new end.
       (() => {
+        // The page's own copy, used when config.json can't be read: launched, with the App Store
+        // link, so the buttons never fall back to Soon after launch day.
         const BUILT_IN = {
-          launched: false,
+          launched: true,
+          appStoreUrl: 'https://apps.apple.com/us/app/book-21-blackjack-coach/id6838559028',
+          playStoreUrl: 'https://play.google.com/store/apps/details?id=com.book21.app',
           foundingStart: '2026-11-09T00:00:00-05:00',
-          foundingEnd: '2026-11-30T23:59:59-05:00',
+          foundingEnd: '2026-12-31T23:59:59-05:00',
         };
         const BLACK_FRIDAY_WEEK = Date.parse('2026-11-23T00:00:00-05:00');
         const CYBER_MONDAY_END = Date.parse('2026-11-30T23:59:59-05:00');
@@ -567,19 +583,46 @@
           const extended = lastDay > CYBER_MONDAY_END && now > CYBER_MONDAY_END;
           const end = extended ? lastDay : Math.min(lastDay, CYBER_MONDAY_END);
           const period = extended ? 'to join the founders’ table' : 'in the founding month';
-          // Store links go live from the file on launch day (until then the buttons say Soon).
-          if (cfg.appStoreUrl) {
+          // Store links go live from the file (until then the buttons say Soon). Each button's
+          // link names where it sits: App Store Connect counts downloads by campaign (`ct`, with the
+          // team's provider token `appStoreProviderToken`, from App Analytics once the app is live)
+          // and Play Console by `utm_source` and `utm_medium` in the referrer.
+          const linkStores = () => {
             for (const el of document.querySelectorAll('.store')) {
-              if (!/App Store/.test(el.textContent)) continue;
-              el.href = cfg.appStoreUrl;
-              el.removeAttribute('aria-disabled');
-              el.setAttribute('aria-label', 'Download on the App Store');
+              const where = el.closest('#founders')
+                ? 'founders'
+                : el.closest('.final')
+                  ? 'final'
+                  : 'hero';
+              if (/App Store/.test(el.textContent) && cfg.appStoreUrl) {
+                const url = new URL(cfg.appStoreUrl);
+                if (cfg.appStoreProviderToken) {
+                  url.searchParams.set('pt', cfg.appStoreProviderToken);
+                  url.searchParams.set('ct', `book21.app-${where}`);
+                  url.searchParams.set('mt', '8');
+                }
+                el.href = url.href;
+                el.removeAttribute('aria-disabled');
+                el.setAttribute('aria-label', 'Download on the App Store');
+              } else if (/Google/.test(el.textContent) && cfg.playStoreUrl) {
+                const url = new URL(cfg.playStoreUrl);
+                url.searchParams.set('referrer', `utm_source=book21.app&utm_medium=${where}`);
+                el.href = url.href;
+                el.removeAttribute('aria-disabled');
+                el.setAttribute('aria-label', 'Get it on Google Play');
+              }
             }
-            // The line under the buttons stops saying "coming soon" for iPhone (Android is live).
-            const note = document.getElementById('store-note');
-            if (note)
-              note.textContent = 'On iPhone and Android now. Free to start, and never real money.';
-          }
+          };
+          linkStores();
+          // The line under the buttons stops saying "coming soon" for each store that's live.
+          const note = document.getElementById('store-note');
+          if (note && (cfg.appStoreUrl || cfg.playStoreUrl))
+            note.textContent =
+              cfg.appStoreUrl && cfg.playStoreUrl
+                ? 'On iPhone and Android now. Free to start, and never real money.'
+                : cfg.appStoreUrl
+                  ? 'On iPhone now, with Android on the way. Free to start, and never real money.'
+                  : 'On Android now, and coming soon to iPhone. Free to start, and never real money.';
           // The founding offer shows only once the app is live (or in the preview), inside the window.
           if ((cfg.launched !== true && !preview) || !(now >= start && now <= end)) return;
           document.getElementById('founding-note').hidden = false;
@@ -604,8 +647,14 @@
           // play) keeps the poster, the finished table.
           const founders = document.getElementById('founders');
           founders.hidden = false;
-          const store = document.querySelector('#get .store');
-          if (store) document.getElementById('founders-row').prepend(store.cloneNode(true));
+          // Both stores: Android founders count from their first open inside the window too.
+          const row = document.getElementById('founders-row');
+          const stores = [...document.querySelectorAll('#get .store')].map((s) =>
+            s.cloneNode(true),
+          );
+          row.prepend(...stores);
+          // The copies carry the hero's links; give them the founders' own.
+          linkStores();
           const video = document.getElementById('founders-video');
           if (
             !matchMedia('(prefers-reduced-motion: reduce)').matches &&

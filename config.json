@@ -1,6 +1,8 @@
 {
   "v": 1,
-  "launched": false,
+  "launched": true,
+  "appStoreUrl": "https://apps.apple.com/us/app/book-21-blackjack-coach/id6838559028",
+  "playStoreUrl": "https://play.google.com/store/apps/details?id=com.book21.app",
   "foundingStart": "2026-11-09T00:00:00-05:00",
   "foundingEnd": "2026-12-31T23:59:59-05:00",
   "offerAfterHands": 1,
