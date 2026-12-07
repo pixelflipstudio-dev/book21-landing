@@ -51,8 +51,8 @@
     </script>
     <link rel="stylesheet" href="/style.css" />
     <script>
-      // Anonymous visit counts (PostHog, cookie-free; see the privacy policy). Page views and store
-      // button taps only: no cookies, no autocapture, no recordings.
+      // Anonymous visit counts (PostHog, cookie-free; see the privacy policy). Page views, store
+      // button taps and Get the app taps only: no cookies, no autocapture, no recordings.
       !(function (t, e) {
         var o, n, p, r;
         e.__SV ||
@@ -110,6 +110,14 @@
       });
       posthog.register({ site: 'book21.app' });
       document.addEventListener('click', (e) => {
+        // Get the app, in the top bar: where it sent the visitor (the founders' buttons or the hero's).
+        const top = e.target.closest('.top-link');
+        if (top) {
+          posthog.capture('get_app_tapped', {
+            to: top.getAttribute('href') === '#founders' ? 'founders' : 'hero',
+          });
+          return;
+        }
         const a = e.target.closest('.store');
         if (!a) return;
         // Which button: the founders' section, the hero, or the closing section.
@@ -146,12 +154,13 @@
            app is live (Paul, 2026-11-09). -->
       <section class="founders" id="founders" hidden aria-labelledby="founders-title">
         <div class="founders-copy">
-          <p class="founders-kicker" id="founders-kicker">Founding month · Ends Cyber Monday</p>
+          <p class="founders-kicker" id="founders-kicker">
+            Founders’ table · Open until December 31
+          </p>
           <h2 id="founders-title">Pull up a chair at the founders’ table</h2>
           <p id="founders-lede">
-            Book 21 is a blackjack coach that grades every decision by the book. Download it by
-            November 30 and you’re a founding player. Pro is yours for good, with the gold chip to
-            prove it.
+            Book 21 is a blackjack coach that grades every decision by the book. Open it by December
+            31 and you’re a founding player. Pro is yours for good, with the gold chip to prove it.
           </p>
           <div
             class="countdown"
@@ -346,7 +355,7 @@
             <div class="shot">
               <img
                 src="/img/shell-trip.webp"
-                alt="The trip budget, showing two hours at $10 a hand costs about $7.43 on average"
+                alt="The trip budget, showing two hours at $10 a hand costs about $7.42 on average"
                 loading="lazy"
               />
             </div>
@@ -391,11 +400,11 @@
       <section class="reveal book flip">
         <div class="book-copy">
           <p class="mono">The numbers behind the call</p>
-          <h2>See what every play is worth.</h2>
+          <h2>See what the other play would cost.</h2>
           <p>
-            The coach shows where the dealer is likely to finish and what each play is worth on your
-            bet, over many hands. Sometimes every choice loses a little. The book loses least, and a
-            right call that loses is still right.
+            The coach shows where the dealer is likely to finish and what the book’s play saves you
+            on your bet, over many hands. Sometimes every choice loses a little. The book loses
+            least, and a right call that loses is still right.
           </p>
           <p>
             After each shoe, it adds up the spots where the book plays it differently and sends them
@@ -405,8 +414,8 @@
         <div class="duo">
           <div class="shot">
             <img
-              src="/img/odds-worth.webp"
-              alt="Hard 12 against a 7 on a $25 bet: hitting is worth -$5.32, standing -$11.88 and doubling -$12.67"
+              src="/img/odds-hand.webp"
+              alt="Hard 12 against a 7 on a $25 bet: standing loses $11.88 on average and hitting loses $5.32, so hitting saves you $6.56. Below, where the dealer finishes from a 7"
               loading="lazy"
             />
           </div>
@@ -511,7 +520,7 @@
         <h2>Your next trip starts at the practice table.</h2>
         <p>Free to start. No real money, no chips to buy, ever.</p>
         <p class="founding-note" id="founding-note" hidden>
-          Founding players keep Book 21 Pro free for good. After Cyber Monday, Pro is $29.99 a year.
+          Founding players keep Book 21 Pro free for good.
         </p>
         <div class="stores">
           <a class="store" aria-disabled="true" aria-label="Download on the App Store, coming soon">
@@ -634,13 +643,14 @@
               timeZone: 'America/New_York',
             });
             const date = day.replace(/^\w+, /, '');
+            // No "extended" and no price (Paul, 2026-12-06): the Black Friday launch never
+            // happened, and paid Pro isn't on sale yet. "Open it": the app makes a founder on its
+            // first open inside the window.
             document.getElementById('founders-kicker').textContent =
-              `Founders’ table extended · Ends ${date}`;
+              `Founders’ table · Open until ${date}`;
             document.getElementById('founders-lede').textContent =
-              `Book 21 is a blackjack coach that grades every decision by the book. We’re keeping the founders’ table open a little longer. Download it by ${date} and you’re a founding player. Pro is yours for good, with the gold chip to prove it.`;
+              `Book 21 is a blackjack coach that grades every decision by the book. Open it by ${date} and you’re a founding player. Pro is yours for good, with the gold chip to prove it.`;
             document.getElementById('cd-ends').textContent = `Ends at midnight Eastern on ${day}.`;
-            document.getElementById('founding-note').textContent =
-              `Founding players keep Book 21 Pro free for good. After ${date}, Pro is $29.99 a year.`;
           }
           // The founders' table section: the App Store button cloned from the hero, then the moment,
           // which plays while it's on screen. Reduced motion (and Low Power Mode, which refuses to
