@@ -647,6 +647,10 @@
           // play) keeps the poster, the finished table.
           const founders = document.getElementById('founders');
           founders.hidden = false;
+          // Get the app goes to the founders' buttons, at the top, not the hero's, which this
+          // section pushes far down the page.
+          const getLink = document.querySelector('.top-link');
+          getLink.setAttribute('href', '#founders');
           // Both stores: Android founders count from their first open inside the window too.
           const row = document.getElementById('founders-row');
           const stores = [...document.querySelectorAll('#get .store')].map((s) =>
@@ -685,6 +689,7 @@
             if (left <= 0) {
               document.getElementById('founding-note').hidden = true;
               founders.hidden = true;
+              getLink.setAttribute('href', '#get');
               clearInterval(every);
               return;
             }
