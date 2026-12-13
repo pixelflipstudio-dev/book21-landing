@@ -1,0 +1,567 @@
+/* S24: the chart and casino pages, on top of style.css (same room, felt, fonts and buttons).
+   The chart's colors are the app's action tokens (apps/mobile/src/theme/tokens.ts): the deep
+   button colors for the square, the bright ink for words on the dark room. */
+:root {
+  --hit: #b91c1c;
+  --stand: #b45309;
+  --double: #15803d;
+  --split: #1d4ed8;
+  --surrender: #4b5563;
+  --hit-ink: #fca5a5;
+  --stand-ink: #fcd34d;
+  --double-ink: #6ee7b7;
+  --split-ink: #93c5fd;
+  --surrender-ink: #d1d5db;
+  /* The cream page from the book (DESIGN_LANGUAGE §6c, D-116), the app's table.paper* tokens. */
+  --paper: #f7f0e1;
+  --paper-muted: #59625c;
+  --paper-label: #0e5a2b;
+  --paper-bad: #a3301c;
+  --paper-rule: #e0d6c0;
+  --paper-ink: #1a1a1a;
+}
+
+.subpage .top {
+  padding-left: var(--gutter);
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.subpage main section {
+  max-width: 820px;
+  padding: 28px 0;
+}
+.subpage h1 {
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.08;
+  margin-bottom: 18px;
+}
+.subpage h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.subpage h3 {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.subpage main p {
+  color: #cfe0d7;
+  max-width: 40rem;
+}
+.lead {
+  padding-top: 36px !important;
+}
+
+/* The gap box: the app's pitch, right under the intro. */
+.gap {
+  margin-top: 26px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--felt);
+  border: 1px solid rgba(165, 208, 188, 0.3);
+}
+.gap p {
+  margin: 0 0 14px;
+  color: var(--text) !important;
+}
+.gap .cta {
+  font: 600 0.78rem/1.4 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold) !important;
+}
+
+/* ---------- The chart ---------- */
+.chart-box {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tabs button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 6px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: 700 0.95rem var(--sans);
+  cursor: pointer;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--panel-strong);
+  color: var(--text);
+  border-color: rgba(165, 208, 188, 0.5);
+}
+.panel h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table.chart {
+  border-collapse: separate;
+  border-spacing: 2px;
+  width: 100%;
+  table-layout: fixed;
+  font: 600 clamp(0.66rem, 2.6vw, 0.85rem) var(--mono);
+}
+.chart th {
+  color: var(--print);
+  font-weight: 600;
+  padding: 2px;
+  text-align: center;
+  white-space: nowrap;
+}
+.chart thead th {
+  padding-bottom: 6px;
+}
+.chart th:first-child {
+  width: 11%;
+}
+.chart .corner {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.chart td {
+  padding: 0;
+  border-radius: 5px;
+}
+.chart td button {
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.chart td.on button {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.a-hit {
+  background: var(--hit);
+}
+.a-stand {
+  background: var(--stand);
+}
+.a-double {
+  background: var(--double);
+}
+.a-split {
+  background: var(--split);
+}
+.a-surrender {
+  background: var(--surrender);
+}
+.say {
+  min-height: 1.6em;
+  margin: 12px 0 4px !important;
+  font: 600 0.9rem var(--mono);
+  color: var(--gold) !important;
+}
+.legend {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 14px;
+  font-size: 0.9rem;
+  color: #cfe0d7;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend .key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 24px;
+  border-radius: 5px;
+  font: 600 0.78rem var(--mono);
+  color: #fff;
+}
+
+/* ---------- The famous hands ---------- */
+.hands {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+.hand {
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  scroll-margin-top: 16px;
+}
+.hand.right {
+  border-color: rgba(110, 231, 183, 0.55);
+}
+.felt {
+  margin: 14px 0 6px;
+  padding: 14px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 0%, #15603e, var(--felt) 70%);
+  display: grid;
+  gap: 10px;
+}
+.felt .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.felt .who {
+  width: 58px;
+  font: 600 0.7rem var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--print);
+}
+.pc {
+  width: 46px;
+  height: 64px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--card-rim);
+  color: var(--card-black);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 4px 6px;
+  font-family: var(--serif);
+}
+.pc b {
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.pc i {
+  font-style: normal;
+  font-size: 1.3rem;
+  align-self: end;
+  justify-self: end;
+  line-height: 1;
+}
+.pc.red {
+  color: var(--card-red);
+}
+.pc.back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 8px), #7f1d1d;
+  border-color: #fff;
+}
+.prompt {
+  margin: 12px 0 8px !important;
+  font: 600 0.78rem/1.4 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--print) !important;
+}
+.plays {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+.plays button {
+  height: 46px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font: 700 0.95rem var(--sans);
+  cursor: pointer;
+}
+.b-hit {
+  background: var(--hit);
+}
+.b-stand {
+  background: var(--stand);
+}
+.b-double {
+  background: var(--double);
+}
+.b-split {
+  background: var(--split);
+}
+.b-surrender,
+.b-insure,
+.b-noInsure {
+  background: var(--surrender);
+}
+.plays button.picked {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.hand.off .plays button.is-book {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.answer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.verdict {
+  font: 1.25rem var(--serif);
+  color: var(--text) !important;
+  margin: 0 0 6px !important;
+}
+.hand.right .verdict {
+  color: var(--green) !important;
+}
+.reason,
+.fallback {
+  margin: 0 0 6px !important;
+}
+.fallback {
+  color: var(--muted) !important;
+  font-size: 0.92rem;
+}
+.more {
+  margin: 14px 0 10px !important;
+  font-weight: 700;
+  color: var(--text) !important;
+}
+.hand .store {
+  min-width: 150px;
+  font-size: 1rem;
+}
+
+/* ---------- The casino page ---------- */
+.guides {
+  display: grid;
+  gap: 14px;
+}
+.guide {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.guide .mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(165, 208, 188, 0.12);
+  color: var(--print);
+  font-size: 1.3rem;
+}
+.guide .mark.red {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+}
+.guide h3 {
+  margin-bottom: 6px;
+}
+.guide p {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+}
+.guide > div {
+  min-width: 0;
+}
+.faqs {
+  display: grid;
+  gap: 10px;
+}
+details {
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 0 18px;
+}
+summary {
+  cursor: pointer;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '+';
+  margin-left: auto;
+  padding-left: 12px;
+  font: 1.3rem var(--mono);
+  color: var(--print);
+}
+details[open] summary::after {
+  content: '–';
+}
+details p {
+  margin: 0 0 16px;
+}
+
+/* ---------- Closing ---------- */
+.end {
+  text-align: center;
+  padding-top: 40px !important;
+}
+.end p {
+  margin-left: auto;
+  margin-right: auto;
+}
+.end .stores {
+  justify-content: center;
+  margin: 18px 0;
+}
+.subpage footer p:nth-child(2) a {
+  color: var(--text);
+}
+
+@media (max-width: 420px) {
+  .hand,
+  .guide {
+    padding: 14px;
+  }
+  .chart-box {
+    padding: 10px 8px;
+  }
+  .tabs button {
+    font-size: 0.88rem;
+  }
+  .guide {
+    grid-template-columns: 1fr;
+  }
+  .store {
+    min-width: 0;
+    flex: 1 1 150px;
+  }
+}
+
+/* Store buttons keep their own left-aligned label inside centered sections. */
+.subpage .store {
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* ---------- A page from the book (D-116) ----------
+   Where the book explains something: the chart, a hand's answer, the casino guide. The game itself
+   (the felt, the play buttons) stays on the room's dark green. */
+.chart-box,
+.paper,
+.guide {
+  background: var(--paper);
+  border: 0;
+  color: var(--paper-ink);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.chart-box .tabs button {
+  border-color: var(--paper-rule);
+  color: var(--paper-muted);
+}
+.chart-box .tabs button[aria-selected='true'] {
+  background: var(--paper-label);
+  border-color: var(--paper-label);
+  color: var(--paper);
+}
+.chart-box .chart th,
+.chart-box .chart .corner {
+  color: var(--paper-muted);
+}
+.chart-box .chart td.on button {
+  outline-color: var(--paper-ink);
+}
+.chart-box .say {
+  color: var(--paper-label) !important;
+}
+.chart-box .legend {
+  color: var(--paper-ink);
+  border-top: 1px solid var(--paper-rule);
+  padding-top: 12px;
+}
+
+.answer .paper {
+  position: relative;
+  padding: 18px;
+  border-radius: 14px;
+}
+.paper p {
+  color: var(--paper-ink) !important;
+}
+.paper .from {
+  margin: 0 0 4px !important;
+  font: 600 0.72rem/1.4 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-muted) !important;
+}
+.paper .verdict,
+.hand.right .paper .verdict {
+  padding-right: 78px;
+  color: var(--paper-ink) !important;
+}
+.paper .fallback {
+  color: var(--paper-muted) !important;
+}
+.stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2.5px solid var(--paper-bad);
+  color: var(--paper-bad);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 700 0.62rem/1.25 var(--mono);
+  letter-spacing: 0.06em;
+  transform: rotate(-12deg);
+}
+.hand.right .stamp {
+  border-color: var(--paper-label);
+  color: var(--paper-label);
+}
+.answer {
+  border-top: 0;
+  padding-top: 4px;
+}
+.hands-more {
+  margin-top: 18px !important;
+  font-weight: 700;
+  color: var(--text) !important;
+}
+
+.guide p,
+.guide h3 {
+  color: var(--paper-ink) !important;
+}
+.guide .mark {
+  background: transparent;
+  border: 1.5px solid var(--paper-rule);
+  color: var(--paper-ink);
+}
+.guide .mark.red {
+  background: transparent;
+  color: var(--card-red);
+}

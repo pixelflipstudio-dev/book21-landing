@@ -1048,3 +1048,9 @@ footer .small {
     padding: 16px 0 8px;
   }
 }
+
+/* S24: the chart section's link to the full chart page. */
+.more-link a {
+  font-weight: 700;
+  color: var(--gold);
+}
