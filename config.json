@@ -12,5 +12,10 @@
     "call": 25,
     "film": 15,
     "count": 10
+  },
+  "update": {
+    "android": {
+      "latest": "1.0.7"
+    }
   }
 }
