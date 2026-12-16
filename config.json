@@ -15,6 +15,9 @@
     "count": 10
   },
   "update": {
+    "ios": {
+      "latest": "1.0.7"
+    },
     "android": {
       "latest": "1.0.7"
     }
