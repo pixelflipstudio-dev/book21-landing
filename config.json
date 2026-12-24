@@ -16,10 +16,10 @@
   },
   "update": {
     "ios": {
-      "latest": "1.0.8"
+      "latest": "1.0.9"
     },
     "android": {
-      "latest": "1.0.8"
+      "latest": "1.0.9"
     }
   }
 }
